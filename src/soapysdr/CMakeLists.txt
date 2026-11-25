@@ -32,6 +32,10 @@ SOAPY_SDR_MODULE_UTIL(
 if(ENABLE_TESTS)
     add_executable(test_usdr_soapy tests/test_usdr_soapy.c)
     target_link_libraries(test_usdr_soapy ${SoapySDR_LIBRARIES})
+
+    add_executable(test_usdr_soapy_args tests/test_usdr_soapy_args.cpp usdr_soapy.cpp)
+    target_link_libraries(test_usdr_soapy_args usdr ${SoapySDR_LIBRARIES})
+    add_test(NAME usdr_soapy_args COMMAND $<TARGET_FILE:test_usdr_soapy_args>)
 endif(ENABLE_TESTS)
 
 option(ENABLE_SOAPY_HIL_TESTS "Enable SoapySDR hardware-in-the-loop tests" OFF)

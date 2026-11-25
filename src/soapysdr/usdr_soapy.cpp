@@ -48,7 +48,21 @@ SoapySDR::Kwargs usdrSoapyDeviceArgs(const SoapySDR::Kwargs &args)
 
 std::string usdrSoapyDeviceString(const SoapySDR::Kwargs &args)
 {
-    return SoapySDR::KwargsToString(usdrSoapyDeviceArgs(args));
+    const SoapySDR::Kwargs dev_args = usdrSoapyDeviceArgs(args);
+    std::string dev;
+
+    for (const auto &dev_arg : dev_args) {
+        if (!dev.empty()) {
+            dev += ",";
+        }
+        dev += dev_arg.first;
+        if (!dev_arg.second.empty()) {
+            dev += "=";
+            dev += dev_arg.second;
+        }
+    }
+
+    return dev;
 }
 
 bool usdrSoapyIsDeviceArg(const std::string &key)

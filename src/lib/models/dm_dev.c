@@ -11,6 +11,7 @@
 #include "../device/mdev.h"
 
 #include "dm_debug.h"
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -32,6 +33,18 @@ struct dev_params {
 };
 typedef struct dev_params dev_params_t;
 
+static char* _usdr_dmd_trim(char* s)
+{
+    while (*s && isspace((unsigned char)*s))
+        s++;
+
+    size_t len = strlen(s);
+    while (len > 0 && isspace((unsigned char)s[len - 1]))
+        s[--len] = '\0';
+
+    return s;
+}
+
 static void _usdr_dmd_parse_params(const char* connection_string, struct dev_params *pd)
 {
     unsigned number = 0;
@@ -45,7 +58,7 @@ static void _usdr_dmd_parse_params(const char* connection_string, struct dev_par
         pd->lconnstr[0] = 0;
     }
 
-    for (str = pd->lconnstr; number < MAX_PARAMS; str = NULL, number++) {
+    for (str = pd->lconnstr; number < MAX_PARAMS; str = NULL) {
         char* token = strtok_r(str, ",", &saveptr);
         if (token == NULL)
             break;
@@ -55,17 +68,22 @@ static void _usdr_dmd_parse_params(const char* connection_string, struct dev_par
 
         if (par) {
             *par = 0;
-            val = par + 1;
+            val = _usdr_dmd_trim(par + 1);
 
             if (*val == 0)
                 val = NULL;
         }
+
+        token = _usdr_dmd_trim(token);
+        if (*token == 0)
+            continue;
 
         pd->params[number] = token;
         pd->value[number] = val;
 
         USDR_LOG("DSTR", USDR_LOG_TRACE, " dev param list %d: `%s`=`%s`\n",
                  number, pd->params[number], pd->value[number]);
+        number++;
     }
 
     pd->num = number;
